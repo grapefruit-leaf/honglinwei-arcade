@@ -1,5 +1,7 @@
 import {isSunk, shipAt, type BattleshipBoard} from '@honglinwei/arcade-core';
+import {resolve} from '$app/paths';
 import type {Game} from '#lib/types/battleship.js';
+import type {GameListItem} from '#lib/types/games.js';
 
 export const COLUMNS = 'ABCDEFGHIJ';
 
@@ -25,6 +27,15 @@ export function describeGame(game: Game, userId: number | undefined): string {
     }
     if (seat === -1) return 'In progress';
     return game.turn === seat ? 'Your turn' : 'Their turn';
+}
+
+export function listItem(game: Game, userId: number | undefined): GameListItem {
+    return {
+        id: game.id,
+        href: resolve('/games/battleship/[id]', {id: String(game.id)}),
+        title: `Game #${game.id}: ${playerNames(game)}`,
+        status: describeGame(game, userId),
+    };
 }
 
 export function describeLastShot(board: BattleshipBoard): string | null {

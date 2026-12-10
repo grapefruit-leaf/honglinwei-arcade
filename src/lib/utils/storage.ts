@@ -11,6 +11,5 @@ export function save(key: string, value: unknown): void {
     try {
         localStorage.setItem(key, JSON.stringify(value));
     } catch {
-        // Storage can be full or blocked in private mode. The game still works, it just isn't saved.
     }
 }

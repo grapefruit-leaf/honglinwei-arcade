@@ -9,6 +9,7 @@
     };
 
     const title = $derived(TITLES[page.status] ?? 'Something went wrong');
+    const inLiarsDice = $derived(page.url.pathname.startsWith('/games/liars-dice'));
     const loginHref = $derived(`${resolve('/login')}?redirectTo=${encodeURIComponent(page.url.pathname)}`);
 </script>
 
@@ -22,5 +23,9 @@
     {#if page.status === 401}
         <p><a class="standalone-link" href={loginHref}>Log in</a></p>
     {/if}
-    <p><a class="standalone-link" href={resolve('/games/battleship')}>Back to Battleship</a></p>
+    {#if inLiarsDice}
+        <p><a class="standalone-link" href={resolve('/games/liars-dice')}>Back to Liar’s Dice</a></p>
+    {:else}
+        <p><a class="standalone-link" href={resolve('/games/battleship')}>Back to Battleship</a></p>
+    {/if}
 </section>

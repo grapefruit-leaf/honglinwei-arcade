@@ -1,11 +1,15 @@
 <script lang="ts">
     import {enhance, type SubmitFunction} from '$app/forms';
     import {resolve} from '$app/paths';
-    import GameList from '#lib/components/battleship/GameList.svelte';
+    import GameList from '#lib/components/games/GameList.svelte';
     import Button from '#lib/components/ui/Button.svelte';
+    import type {Game} from '#lib/types/battleship.js';
+    import {listItem} from '#lib/utils/battleship.js';
     import type {PageProps} from './$types';
 
     let {data, form}: PageProps = $props();
+
+    const items = (games: Game[]) => games.map((game) => listItem(game, data.user?.id));
 
     let creating = $state(false);
 
@@ -47,18 +51,16 @@
 {#if data.user}
     <section>
         <h2>Your games</h2>
-        <GameList empty="You aren’t in any games yet. Start a new one or join one below." games={data.mine}
-                  userId={data.user.id}/>
+        <GameList empty="You aren’t in any games yet. Start a new one or join one below." games={items(data.mine)}/>
     </section>
 {/if}
 
 <section>
     <h2>Waiting for a second player</h2>
-    <GameList empty="No games are waiting right now." games={data.waiting} joinable={Boolean(data.user)}
-              userId={data.user?.id}/>
+    <GameList empty="No games are waiting right now." games={items(data.waiting)} joinable={Boolean(data.user)}/>
 </section>
 
 <section>
     <h2>Finished games</h2>
-    <GameList empty="No finished games yet." games={data.finished} userId={data.user?.id}/>
+    <GameList empty="No finished games yet." games={items(data.finished)}/>
 </section>

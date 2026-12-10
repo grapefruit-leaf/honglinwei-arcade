@@ -163,11 +163,11 @@ a:hover {
 
 @media (max-width: 600px) {
     html {
-        scroll-padding-bottom: 120px;
+        scroll-padding-bottom: 170px;
     }
 
     body {
-        padding-bottom: 110px;
+        padding-bottom: 160px;
     }
 }
 
