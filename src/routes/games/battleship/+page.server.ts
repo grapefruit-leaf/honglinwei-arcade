@@ -1,13 +1,14 @@
 import {error, fail} from '@sveltejs/kit';
 import {api} from '#lib/server/api.js';
 import {createGame, joinGame} from '#lib/server/games.js';
+import {BATTLESHIP_GAMES} from '#lib/server/queries.js';
 import type {GameLists} from '#lib/types/battleship.js';
 import type {Actions, PageServerLoad} from './$types';
 
 export const load: PageServerLoad = async ({locals}) => {
-    const result = await api<GameLists>('/api/games', {token: locals.token});
+    const result = await api<{ battleshipGames: GameLists }>(BATTLESHIP_GAMES, {token: locals.token});
     if (!result.ok) error(result.status, result.error);
-    return result.data;
+    return result.data.battleshipGames;
 };
 
 export const actions: Actions = {

@@ -1,6 +1,7 @@
 import {fail, redirect} from '@sveltejs/kit';
 import {api, startSession} from '#lib/server/api.js';
 import {destination, readCredentials, redirectIfLoggedIn} from '#lib/server/auth.js';
+import {LOGIN, SIGNUP} from '#lib/server/queries.js';
 import type {User} from '#lib/types/battleship.js';
 import type {Actions, PageServerLoad} from './$types';
 
@@ -19,11 +20,11 @@ export const actions: Actions = {
                 error: `Enter an email and a password of at least ${MIN_PASSWORD} characters.`,
             });
         }
-        const signup = await api<{ user: User }>('/api/auth/signup', {method: 'POST', body: credentials});
+        const signup = await api<{ user: User }>(SIGNUP, {variables: credentials});
         if (!signup.ok) return fail(signup.status, {email: credentials.email, error: signup.error});
-        const login = await api<{ token: string; user: User }>('/api/auth/login', {method: 'POST', body: credentials});
+        const login = await api<{ login: { token: string } }>(LOGIN, {variables: credentials});
         if (!login.ok) return fail(login.status, {email: credentials.email, error: login.error});
-        startSession(cookies, login.data.token);
+        startSession(cookies, login.data.login.token);
         redirect(303, destination(url));
     },
 };

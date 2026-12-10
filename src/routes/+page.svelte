@@ -3,6 +3,11 @@
 
     const PROJECTS = [
         {
+            title: 'Liar’s Dice',
+            href: resolve('/games/liars-dice'),
+            description: 'Bid on hidden dice, live, with 3 to 6 players. Call a bluff and every die is revealed.',
+        },
+        {
             title: 'Battleship',
             href: resolve('/games/battleship'),
             description: 'Play Battleship against another player or the computer. Log in to start or join a game.',

@@ -1,18 +1,15 @@
 <script lang="ts">
     import {enhance, type SubmitFunction} from '$app/forms';
-    import {resolve} from '$app/paths';
     import Button from '#lib/components/ui/Button.svelte';
-    import type {Game} from '#lib/types/battleship.js';
-    import {describeGame, playerNames} from '#lib/utils/battleship.js';
+    import type {GameListItem} from '#lib/types/games.js';
 
     interface Props {
-        games: Game[];
+        games: GameListItem[];
         empty: string;
-        userId?: number;
         joinable?: boolean;
     }
 
-    let {games, empty, userId, joinable = false}: Props = $props();
+    let {games, empty, joinable = false}: Props = $props();
 
     let joining = $state<number | null>(null);
 
@@ -34,10 +31,8 @@
         {#each games as game (game.id)}
             <li>
                 <div>
-                    <a class="standalone-link" href={resolve('/games/battleship/[id]', {id: String(game.id)})}>
-                        Game #{game.id}: {playerNames(game)}
-                    </a>
-                    <span class="status">{describeGame(game, userId)}</span>
+                    <a class="standalone-link" href={game.href}>{game.title}</a>
+                    <span class="status">{game.status}</span>
                 </div>
                 {#if joinable}
                     <form action="?/join" method="POST" use:enhance={join(game.id)}>

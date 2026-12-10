@@ -9,24 +9,28 @@ const OFFLINE_MESSAGE = 'The game server isn’t responding. It may be waking up
 export type ApiResult<T> = { ok: true; status: number; data: T } | { ok: false; status: number; error: string };
 
 interface ApiOptions {
-    method?: string;
-    body?: unknown;
+    variables?: Record<string, unknown>;
     token?: string | null;
 }
 
-export async function api<T>(path: string, {method = 'GET', body, token}: ApiOptions = {}): Promise<ApiResult<T>> {
-    const headers: Record<string, string> = {};
-    if (body !== undefined) headers['Content-Type'] = 'application/json';
+interface GraphQLResponse<T> {
+    data?: T | null;
+    errors?: { message: string; extensions?: { status?: number } }[];
+}
+
+export async function api<T>(query: string, {variables, token}: ApiOptions = {}): Promise<ApiResult<T>> {
+    const headers: Record<string, string> = {'Content-Type': 'application/json'};
     if (token) headers.Authorization = `Bearer ${token}`;
     try {
-        const response = await fetch(new URL(path, API_URL), {
-            method,
+        const response = await fetch(new URL('/graphql', API_URL), {
+            method: 'POST',
             headers,
-            body: body === undefined ? undefined : JSON.stringify(body),
+            body: JSON.stringify({query, variables}),
         });
-        const data = await response.json();
-        if (response.ok) return {ok: true, status: response.status, data: data as T};
-        return {ok: false, status: response.status, error: data.error ?? 'Something went wrong'};
+        const {data, errors} = (await response.json()) as GraphQLResponse<T>;
+        if (data && !errors) return {ok: true, status: response.status, data};
+        const error = errors?.[0];
+        return {ok: false, status: error?.extensions?.status ?? 500, error: error?.message ?? 'Something went wrong'};
     } catch {
         return {ok: false, status: 503, error: OFFLINE_MESSAGE};
     }
